@@ -21,44 +21,56 @@ const EXPERIENCE = [
   {
     company: "Tesla",
     href: "https://www.tesla.com",
-    year: "2026",
-    role: "software engineer intern · sep 2026 – present · palo alto",
-    tags: "rust · kafka · clickhouse · python · spark",
+    role: "software engineer intern",
+    period: "fall 2026 – present",
+    place: "palo alto, ca",
+    focus: "Autopilot, Cybercab and Robotaxi data platforms",
+    tags: "Rust, Scala, Kafka, Python, Spark, data pipelines, distributed systems, performance engineering",
   },
   {
     company: "Foresight Health",
     href: "https://www.foresighthealth.ai/",
-    year: "2026",
-    role: "software engineer, contract · sep 2026 · san francisco",
-    tags: "python · c# · .net · aws sqs · event-driven systems",
+    role: "software engineer, contract",
+    period: "fall 2026",
+    place: "san francisco, ca",
+    focus: "Autonomous clinical care agent",
+    tags: "Python, C#/.NET, AWS SQS, EHR integrations, agent runtime, agent harnessing",
   },
   {
     company: "Snowflake",
     href: "https://www.snowflake.com",
-    year: "2026",
-    role: "software engineer intern · may – aug 2026 · toronto",
-    tags: "java · python · go · c++ · distributed systems",
+    role: "software engineer intern",
+    period: "summer 2026",
+    place: "toronto, on",
+    focus: "Native Applications Foundation",
+    tags: "Java, Python, Go, C++, distributed systems, infrastructure as code, Snowflake, software development",
   },
   {
     company: "Global Relay",
     href: "https://www.globalrelay.com",
-    year: "2026",
-    role: "software engineer intern · jan – apr 2026 · vancouver",
-    tags: "java · selenium · jenkins · testrail · spark",
+    role: "software engineer intern",
+    period: "winter 2026",
+    place: "vancouver, bc",
+    focus: "Enterprise data migration and data pipelines",
+    tags: "Java, Spark, YARN, Oozie, Selenium, Jenkins, TestRail, JMeter",
   },
   {
     company: "University of British Columbia",
     href: "https://www.viscoglab.psych.ubc.ca/",
-    year: "2025",
-    role: "software developer · visual cognition lab · sep 2025 – apr 2026",
-    tags: "typescript · react · node.js · d3.js · mongodb · langchain",
+    role: "software developer",
+    period: "2025 – 2026",
+    place: "vancouver, bc",
+    focus: "Visual Cognition Lab — research platform and RAG chatbot",
+    tags: "TypeScript, React, D3.js, Node.js, MongoDB, LangChain",
   },
   {
     company: "SuoGoGo Technologies",
     href: "https://www.suogogo.com/",
-    year: "2025",
-    role: "backend engineer intern · jun – sep 2025 · vancouver",
-    tags: "java · postgresql · prisma orm · aws s3",
+    role: "backend engineer intern",
+    period: "summer 2025",
+    place: "vancouver, bc",
+    focus: "Payments and shipping logistics",
+    tags: "Java, PostgreSQL, Prisma ORM, AWS S3",
   },
 ];
 
@@ -179,6 +191,14 @@ function ExtIcon() {
   );
 }
 
+function ChevIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}
+
 function GithubIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor">
@@ -207,6 +227,7 @@ function MailIcon() {
 export default function Portfolio() {
   const [view, setView] = useState<View>("home");
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [openXp, setOpenXp] = useState<string | null>(null);
   const seq = useRef<string[]>([]);
   const eggBusy = useRef(false);
 
@@ -368,24 +389,52 @@ export default function Portfolio() {
           {/* EXPERIENCE */}
           <section className={`view inner${view === "experience" ? " on" : ""}`} id="experience">
             <div className="phead">experience</div>
-            {EXPERIENCE.map((x) => (
-              <a
-                key={x.company}
-                className="xp"
-                href={x.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span className="xp-year">{x.year}</span>
-                <div className="xp-body">
-                  <h3>
-                    {x.company} <ExtIcon />
-                  </h3>
-                  <div className="xp-role">{x.role}</div>
-                  <div className="xp-tags">{x.tags}</div>
-                </div>
-              </a>
-            ))}
+            <div className="xps">
+              {EXPERIENCE.map((x) => {
+                const open = openXp === x.company;
+                return (
+                  <div key={x.company} className={`xp${open ? " open" : ""}`}>
+                    <button
+                      type="button"
+                      className="xp-head"
+                      aria-expanded={open}
+                      onClick={() => setOpenXp(open ? null : x.company)}
+                    >
+                      <span className="xp-body">
+                        <h3>{x.company}</h3>
+                        <span className="xp-role">{x.role}</span>
+                      </span>
+                      <span className="xp-meta">
+                        <span className="xp-period">{x.period}</span>
+                        <span className="xp-place">{x.place}</span>
+                      </span>
+                      <span className="xp-chev" aria-hidden="true">
+                        <ChevIcon />
+                      </span>
+                    </button>
+
+                    <div className="xp-drop">
+                      <div className="xp-drop-in">
+                        <div className="xp-drop-pad">
+                          {x.focus && <div className="xp-focus">{x.focus}</div>}
+                          <div className="xp-tech">
+                            <span>technologies:</span> {x.tags}
+                          </div>
+                          <a
+                            className="xp-link"
+                            href={x.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {new URL(x.href).hostname.replace(/^www\./, "")} <ExtIcon />
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </section>
 
           {/* PROJECTS */}
