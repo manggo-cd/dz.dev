@@ -19,11 +19,25 @@ const LINKS = {
 
 const EXPERIENCE = [
   {
+    company: "Tesla",
+    href: "https://www.tesla.com",
+    year: "2026",
+    role: "software engineer intern · sep 2026 – present · palo alto",
+    tags: "rust · kafka · clickhouse · python · spark",
+  },
+  {
+    company: "Foresight Health",
+    href: "https://www.foresighthealth.ai/",
+    year: "2026",
+    role: "software engineer, contract · sep 2026 · san francisco",
+    tags: "python · c# · .net · aws sqs · event-driven systems",
+  },
+  {
     company: "Snowflake",
     href: "https://www.snowflake.com",
     year: "2026",
-    role: "software engineer intern · may 2026 – present · toronto",
-    tags: "java · python · go · distributed systems",
+    role: "software engineer intern · may – aug 2026 · toronto",
+    tags: "java · python · go · c++ · distributed systems",
   },
   {
     company: "Global Relay",
@@ -321,7 +335,7 @@ export default function Portfolio() {
               <h1>daniel zhou</h1>
               <p className="blurb">
                 Hi! I&apos;m a <b>computer science</b> student @ the university of british
-                columbia. Currently a software engineer intern at <b>Snowflake</b>. I&apos;m a big
+                columbia. Currently a software engineer intern at <b>Tesla</b>. I&apos;m a big
                 fan of: digital design, the smashing pumpkins, poker, and spontaneous adventures.
               </p>
               <div className="ps" role="group" aria-label="cheat code">
