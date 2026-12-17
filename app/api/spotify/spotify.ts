@@ -11,12 +11,13 @@ const token =
   process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
 const redis = url && token ? new Redis({ url, token }) : null;
 const fromEnv =
-  !!process.env.SPOTIFY_CLIENT_ID && !!process.env.SPOTIFY_REFRESH_TOKEN;
+  !!process.env.SPOTIFY_CLIENT_ID?.trim() &&
+  !!process.env.SPOTIFY_REFRESH_TOKEN?.trim();
 async function credentials(): Promise<Auth | null> {
   if (fromEnv)
     return {
-      clientId: process.env.SPOTIFY_CLIENT_ID!,
-      refreshToken: process.env.SPOTIFY_REFRESH_TOKEN!,
+      clientId: process.env.SPOTIFY_CLIENT_ID!.trim(),
+      refreshToken: process.env.SPOTIFY_REFRESH_TOKEN!.trim(),
     };
   if (process.env.VERCEL) return null;
   try {
@@ -26,7 +27,12 @@ async function credentials(): Promise<Auth | null> {
     return null;
   }
 }
-const fallback: Activity = { now: null, recent: [], top: [] };
+const fallback: Activity = {
+  now: null,
+  recent: [],
+  top: [],
+  unavailable: true,
+};
 let access = "",
   expires = 0,
   backoff = 0;

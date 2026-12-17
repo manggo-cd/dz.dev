@@ -19,12 +19,12 @@ const track = {
   artists: [{ name: "Artist" }],
   album: { images: [{ url: "https://i.scdn.co/image/123" }] },
 };
-const empty = { now: null, top: [], recent: [] };
+const empty = { now: null, top: [], recent: [], unavailable: true };
 async function run(t, status) {
   let calls = 0;
   if (status !== "missing") {
-    process.env.SPOTIFY_CLIENT_ID = "test";
-    process.env.SPOTIFY_REFRESH_TOKEN = "fake-refresh";
+    process.env.SPOTIFY_CLIENT_ID = " test ";
+    process.env.SPOTIFY_REFRESH_TOKEN = "fake-refresh\n";
   }
   const { getActivity } = await import(
     "../app/api/spotify/spotify.ts?scenario=" + status
@@ -32,6 +32,7 @@ async function run(t, status) {
   t.mock.method(globalThis, "fetch", async (url, opts) => {
     calls++;
     if (url.endsWith("/api/token")) {
+      assert.equal(opts.body.get("client_id"), "test");
       assert.equal(opts.body.get("refresh_token"), "fake-refresh");
       if (status === "revoked") return new Response(null, { status: 400 });
       return Response.json({ access_token: "fake-token", expires_in: 3600 });

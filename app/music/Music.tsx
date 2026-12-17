@@ -35,12 +35,15 @@ const names = {
 };
 type Mode = keyof typeof names;
 const link = (song: Track) => "https://open.spotify.com/track/" + song.spotify;
-export default function Music() {
-  const [activity, setActivity] = useState<Activity>({
-    now: null,
-    recent: [],
-    top: [],
-  });
+const empty: Activity = { now: null, recent: [], top: [] };
+export default function Music({
+  demoActivity,
+}: {
+  demoActivity: Activity | null;
+}) {
+  const [data, setData] = useState<Activity | null>(null);
+  const demo = !!demoActivity && (!data || data.unavailable === true);
+  const activity = demo ? demoActivity : (data ?? empty);
   const [mode, setMode] = useState<Mode | null>(null);
   const [selection, select] = useState<Track | null>(null);
   const [player, setPlayer] = useState<Track | null>(null);
@@ -58,10 +61,11 @@ export default function Music() {
           cache: "no-store",
         });
         if (!res.ok) throw Error();
-        setActivity(await res.json());
+        const result: Activity = await res.json();
+        if (!controller.signal.aborted) setData(result);
       } catch {
         if (!controller.signal.aborted)
-          setActivity({ now: null, recent: [], top: [] });
+          setData({ ...empty, unavailable: true });
       } finally {
         busy = false;
         if (!controller.signal.aborted && !document.hidden)
@@ -81,15 +85,22 @@ export default function Music() {
     top: activity.top,
     picks,
   };
-  const choices = (Object.keys(names) as Mode[]).filter((k) => lists[k].length);
-  const active = mode && lists[mode].length ? mode : choices[0];
+  const active =
+    mode ??
+    (!data || lists.recent.length
+      ? "recent"
+      : lists.top.length
+        ? "top"
+        : "picks");
   const current = activity.now || activity.recent[0] || picks[0];
   const song = selection || current;
   const live = !!activity.now && !selection;
   const label = selection
     ? "Selected track"
     : live
-      ? "Now playing"
+      ? demo
+        ? "Now playing · Demo"
+        : "Now playing"
       : activity.recent.length
         ? "Last played"
         : "On rotation";
@@ -119,7 +130,11 @@ export default function Music() {
               </span>
               {selection && (
                 <button onClick={reset}>
-                  {activity.now ? "Back to live" : "Reset"}
+                  {demo
+                    ? "Back to demo"
+                    : activity.now
+                      ? "Back to live"
+                      : "Reset"}
                 </button>
               )}
             </div>
@@ -163,26 +178,33 @@ export default function Music() {
             </div>
           </section>
           <section className="listening-log" aria-label="Spotify listening">
-            {choices.length === 1 ? (
-              <h2>My picks</h2>
-            ) : (
-              <div
-                className="music-tabs"
-                role="group"
-                aria-label="Listening history"
-              >
-                {choices.map((k) => (
-                  <button
-                    key={k}
-                    aria-pressed={active === k}
-                    onClick={() => setMode(k)}
-                  >
-                    {names[k]}
-                  </button>
-                ))}
-              </div>
-            )}
+            <div
+              className="music-tabs"
+              role="group"
+              aria-label="Listening history"
+            >
+              {(Object.keys(names) as Mode[]).map((k) => (
+                <button
+                  key={k}
+                  aria-pressed={active === k}
+                  onClick={() => setMode(k)}
+                >
+                  {names[k]}
+                </button>
+              ))}
+            </div>
             <div className="playlog" key={active}>
+              {!lists[active].length && (
+                <div className="log-state" role="status">
+                  {!data
+                    ? "Loading Spotify…"
+                    : data.unavailable
+                      ? "Spotify activity is unavailable right now."
+                      : active === "recent"
+                        ? "No recent plays yet."
+                        : "No top tracks yet."}
+                </div>
+              )}
               {lists[active].map((row, i) => (
                 <div key={row.spotify + i} className="playline">
                   <button
@@ -198,6 +220,9 @@ export default function Music() {
                       <b>{row.track}</b>
                       <small>{row.artist}</small>
                     </span>
+                    {active === "recent" && demo && (
+                      <time>{4 + i * 5}m ago</time>
+                    )}
                     {active === "recent" && row.playedAt && (
                       <time dateTime={new Date(row.playedAt).toISOString()}>
                         {age(row.playedAt)}
@@ -224,11 +249,15 @@ export default function Music() {
                 rel="noopener noreferrer"
               />
               <small>
-                {active === "top"
-                  ? "Last 4 weeks"
-                  : active === "recent"
-                    ? "Listening history"
-                    : "Handpicked by Daniel"}
+                {active === "picks"
+                  ? "Handpicked by Daniel"
+                  : active === "top"
+                    ? demo
+                      ? "Last 4 weeks · Sample"
+                      : "Last 4 weeks"
+                    : demo
+                      ? "Sample activity"
+                      : "Listening history"}
               </small>
             </div>
           </section>

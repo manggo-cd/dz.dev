@@ -34,6 +34,8 @@ The helper writes `data/spotify-auth.json` locally. Keep this file private. Do n
 
 To disconnect, remove the app’s access in Spotify and remove the corresponding local file or hosted variables. Restart the server or redeploy after changing hosted credentials. Re-run the helper if authorization expires. See [Spotify’s token lifetime guidance](https://developer.spotify.com/documentation/web-api/tutorials/refreshing-tokens).
 
+Vercel configures Preview and Production separately. For the redesign preview, scope both Spotify variables to Preview and the `codex/portfolio-redesign` branch, then redeploy that branch. When either variable is missing at build time, the Vercel preview shows the prototype’s labeled sample activity until live data is available. Production and local builds never use sample activity. All three tabs remain available even when Spotify is offline.
+
 ## Public recommendations
 
 New posts to `/api/songs` appear immediately. The page shows a collapsed list when posts exist. Local development uses the ignored file `data/public-songs.ndjson` if Redis is unset. The server returns at most 80 entries. The earlier private inbox and its admin page are separate and are never read by the public feed.

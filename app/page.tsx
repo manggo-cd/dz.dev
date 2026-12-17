@@ -18,7 +18,9 @@ export default function Home() {
   return (
     <section className="home">
       <div className="hello">
-        <h1>Hi, I’m Daniel.</h1>
+        <h1>
+          Hi, I’m <span>Daniel Zhou.</span>
+        </h1>
         <p>
           I study computer science at {mention("UBC", "/work#education", 3)}.
           <br />

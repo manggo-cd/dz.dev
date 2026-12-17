@@ -236,9 +236,13 @@
 .listening-log {
   min-width: 0;
 }
-.listening-log h2 {
-  font-size: 20px;
-  line-height: 38px;
+.log-state {
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+  color: var(--sub);
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
 }
 .music-tabs {
   display: flex;

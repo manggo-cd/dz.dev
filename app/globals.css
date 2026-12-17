@@ -970,8 +970,14 @@ form button:disabled {
   margin: clamp(22px, 5vh, 100px) auto 0;
   width: 95%;
 }
+.hello {
+  container-type: inline-size;
+}
 .hello h1 {
-  font-size: clamp(45px, 5.4vw, 77px);
+  font-size: clamp(36px, 12.4cqi, 66px);
+}
+.hello h1 span {
+  white-space: nowrap;
 }
 .hello p {
   margin-top: 20px;

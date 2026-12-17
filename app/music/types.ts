@@ -6,4 +6,9 @@ export type Track = {
   apple?: number;
   playedAt?: number;
 };
-export type Activity = { now: Track | null; recent: Track[]; top: Track[] };
+export type Activity = {
+  now: Track | null;
+  recent: Track[];
+  top: Track[];
+  unavailable?: boolean;
+};
