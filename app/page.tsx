@@ -26,8 +26,7 @@ export default function Home() {
           {mention("Global Relay", "/work/global-relay", 2)}.
         </p>
         <p>
-          I like software that gives people time back. I spend mine adjusting the
-          spacing.
+          My favorite project brief is “I have to do this by hand every Friday.”
         </p>
         <p>I love hiking, cooking, and spontaneous adventures.</p>
       </div>
