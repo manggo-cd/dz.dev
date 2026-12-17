@@ -97,7 +97,7 @@ export default function Recommendations({
           aria-controls="recommendation"
           onClick={() => toggle(!open)}
         >
-          Recommend a song <span>+</span>
+          <span aria-hidden="true">+</span> Suggest a song
         </button>
       </div>
       <div

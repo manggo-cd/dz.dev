@@ -21,18 +21,15 @@ export default function Home() {
         <h1>Hi, I’m Daniel.</h1>
         <p>
           I study computer science at {mention("UBC", "/work#education", 3)}.
-          My most recent internship was at {mention("Tesla", "/work/tesla", 0)},
-          where I worked on data platforms for Autopilot, Cybercab and Robotaxi.
-        </p>
-        <p>
-          Before that, I worked on Native Apps at{" "}
-          {mention("Snowflake", "/work/snowflake", 1)} and data migration at{" "}
+          I’ve interned at {mention("Tesla", "/work/tesla", 0)},{" "}
+          {mention("Snowflake", "/work/snowflake", 1)}, and{" "}
           {mention("Global Relay", "/work/global-relay", 2)}.
         </p>
         <p>
-          Outside of software, I love hiking, cooking, and the occasional
-          spontaneous adventure.
+          I like software that gives people time back. I spend mine adjusting the
+          spacing.
         </p>
+        <p>I love hiking, cooking, and spontaneous adventures.</p>
       </div>
       <div className="folio">
         {[-1, 0, 3, 1, 2].map((id) => (

@@ -28,7 +28,9 @@ export default function Work() {
                   <b>{g.name}</b>
                   <small>{g.role}</small>
                 </span>
-                <time>{g.period}</time>
+                <time title={g.period}>
+                  {g.period.match(/\d{4}|Present/g)?.join(" – ")}
+                </time>
                 <i>↗</i>
               </a>
             ))}

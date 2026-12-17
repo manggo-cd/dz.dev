@@ -18,6 +18,22 @@ Open http://localhost:3000. To check the production build, run `npm run build` a
 - The Music page lives at `/music`. Spotify hosts the covers. The optional player loads only when requested and can be limited to previews.
 - Layout styles live in `app/globals.css`. Fonts, their licenses, artwork and logos are in `public/portfolio`.
 
+## Connect your Spotify account
+
+This is optional. Without authorization the page displays the three picks in `app/data/portfolio.ts`. Connecting shares the authorized account’s current track, up to six recent tracks with play times, and up to six top tracks from roughly the past four weeks with anyone visiting the page or its public endpoint. Visitors do not need to sign in. Only connect an account you intend to share.
+
+1. In the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard), create or select your Web API app. Development mode requires Premium for the app owner.
+2. Register this exact redirect URI in the app settings and save it.
+
+       http://127.0.0.1:4387/callback
+
+3. Run `npm run spotify:connect` in the extracted project folder. Enter the app’s public client ID. Open the printed link on the same computer and approve with your own Spotify account. This uses PKCE and read-only permissions. No client secret is needed.
+4. Run `npm run dev -- --hostname 127.0.0.1` and open [Music](http://127.0.0.1:3000/music). The page polls every 30 seconds while visible. It shows the most recent track when playback is idle.
+
+The helper writes `data/spotify-auth.json` locally. Keep this file private. Do not commit it, share it in chat or put it inside a public directory. For deployment, use the hosting provider’s private environment settings to map `clientId` to `SPOTIFY_CLIENT_ID` and `refreshToken` to `SPOTIFY_REFRESH_TOKEN`. Use the Redis configuration below for persistent token rotation. Never use a `NEXT_PUBLIC_` prefix. Use separate authorizations for local and hosted instances.
+
+To disconnect, remove the app’s access in Spotify and remove the corresponding local file or hosted variables. Restart the server or redeploy after changing hosted credentials. Re-run the helper if authorization expires. See [Spotify’s token lifetime guidance](https://developer.spotify.com/documentation/web-api/tutorials/refreshing-tokens).
+
 ## Public recommendations
 
 New posts to `/api/songs` appear immediately. The page shows a collapsed list when posts exist. Local development uses the ignored file `data/public-songs.ndjson` if Redis is unset. The server returns at most 80 entries. The earlier private inbox and its admin page are separate and are never read by the public feed.
