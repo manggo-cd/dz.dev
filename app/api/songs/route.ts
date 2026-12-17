@@ -1,7 +1,8 @@
 import { BlobPreconditionFailedError, get, put } from "@vercel/blob";
-import { appendFile, readFile, mkdir } from "node:fs/promises";
+import { readFile, mkdir, writeFile, rename } from "node:fs/promises";
 import { createHmac, randomUUID } from "node:crypto";
 import path from "node:path";
+import { authorized } from "./session.mjs";
 export const dynamic = "force-dynamic";
 // The existing "suggestions" inbox is private. Only new, explicitly public posts belong here.
 const file = path.join(process.cwd(), "data", "public-songs.ndjson");
@@ -40,31 +41,54 @@ async function readFeed(): Promise<{ feed: Feed; etag?: string }> {
   return { feed, etag: result.blob.etag };
 }
 
-async function postSong(req: Request, entry: Song) {
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token) throw Error("Missing song storage token");
-  const ip = req.headers.get("x-vercel-forwarded-for") || "unknown";
-  // Apply the rate limit and insert in one conditional write across instances.
-  for (let attempt = 0; ; attempt++) {
-    const { feed, etag } = await readFeed();
-    if (feed.songs.some((s) => s.id === entry.id))
+type Change =
+  | { action: "add"; entry: Song; ip: string }
+  | { action: "moderate"; original: Song; replacement: Song | null };
+
+function applyChange(feed: Feed, change: Change): Response | null {
+  if (change.action === "add") {
+    if (feed.songs.some((s) => s.id === change.entry.id))
       return reply(feed.songs, 201);
     const minute = Math.floor(Date.now() / 60000);
-    const counts = minute === feed.minute ? feed.counts : {};
-    const key = createHmac("sha256", token)
-      .update(`${minute}:${ip}`)
-      .digest("hex");
-    if ((counts[key] ?? 0) >= perMinute) return error(429);
-    counts[key] = (counts[key] ?? 0) + 1;
-    const songs = [entry, ...feed.songs].slice(0, maxSongs);
+    if (feed.minute !== minute) {
+      feed.minute = minute;
+      feed.counts = {};
+    }
+    const key = process.env.VERCEL
+      ? createHmac("sha256", process.env.BLOB_READ_WRITE_TOKEN!)
+          .update(`${minute}:${change.ip}`)
+          .digest("hex")
+      : "local";
+    if ((feed.counts[key] ?? 0) >= perMinute) return error(429);
+    feed.counts[key] = (feed.counts[key] ?? 0) + 1;
+    feed.songs = [change.entry, ...feed.songs].slice(0, maxSongs);
+  } else {
+    const { original, replacement } = change;
+    const i = feed.songs.findIndex((s) => s.id === original.id);
+    if (i < 0) return error(404);
+    // Don't delete or replace a row another session has since edited.
+    if (fields.some(([field]) => feed.songs[i][field] !== original[field]))
+      return error(409);
+    if (replacement) feed.songs[i] = replacement;
+    else feed.songs.splice(i, 1);
+  }
+  return null;
+}
+
+async function saveHosted(change: Change) {
+  // Retry against the latest snapshot if a visitor posts during an edit.
+  for (let attempt = 0; ; attempt++) {
+    const { feed, etag } = await readFeed();
+    const result = applyChange(feed, change);
+    if (result) return result;
     try {
-      await put(feedPath(), JSON.stringify({ songs, minute, counts }), {
+      await put(feedPath(), JSON.stringify(feed), {
         access: "private",
         contentType: "application/json",
         addRandomSuffix: false,
         ...(etag ? { ifMatch: etag } : { allowOverwrite: false }),
       });
-      return reply(songs, 201);
+      return reply(feed.songs, change.action === "add" ? 201 : 200);
     } catch (e) {
       // An initial create can also race, before an ETag exists.
       if (attempt >= 4 || (etag && !(e instanceof BlobPreconditionFailedError)))
@@ -98,11 +122,52 @@ export async function GET() {
     return error(503);
   }
 }
-let localMinute = 0;
-let localCount = 0;
-export async function POST(req: Request) {
+let localQueue = Promise.resolve();
+const localLimit = { minute: 0, counts: {} };
+async function saveLocal(change: Change) {
+  const feed = { ...localLimit, songs: await localSongs() };
+  const result = applyChange(feed, change);
+  if (result) return result;
+  await mkdir(path.dirname(file), { recursive: true });
+  const tmp = file + "." + randomUUID();
+  await writeFile(
+    tmp,
+    [...feed.songs]
+      .reverse()
+      .map((s) => JSON.stringify(s) + "\n")
+      .join(""),
+  );
+  await rename(tmp, file);
+  localLimit.minute = feed.minute;
+  localLimit.counts = feed.counts;
+  return reply(feed.songs, change.action === "add" ? 201 : 200);
+}
+
+const fields = [
+  ["track", 100],
+  ["artist", 100],
+  ["note", 280],
+  ["name", 40],
+] as const;
+function parseSong(body: Partial<Song>, id: string): Song | null {
+  const entry = { id, track: "", artist: "", note: "", name: "" };
+  for (const [field, max] of fields) {
+    const v = body?.[field] ?? "";
+    if (
+      typeof v !== "string" ||
+      v.length > max ||
+      /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v)
+    )
+      return null;
+    entry[field] = v.trim();
+  }
+  return entry.track && entry.artist ? entry : null;
+}
+
+async function write(req: Request, method: "POST" | "PATCH" | "DELETE") {
   const site = req.headers.get("sec-fetch-site");
   if (site && site !== "same-origin") return error(403);
+  if (method !== "POST" && !authorized(req)) return error(401);
   if (req.headers.get("content-type")?.split(";")[0] !== "application/json")
     return error(415);
   if (Number(req.headers.get("content-length")) > 4096) return error(413);
@@ -114,41 +179,37 @@ export async function POST(req: Request) {
   } catch {
     return error(400);
   }
-  const entry: Song = {
-    id: randomUUID(),
-    track: "",
-    artist: "",
-    note: "",
-    name: "",
-  };
-  for (const [field, max] of [
-    ["track", 100],
-    ["artist", 100],
-    ["note", 280],
-    ["name", 40],
-  ] as const) {
-    const v = body?.[field] ?? "";
-    if (
-      typeof v !== "string" ||
-      v.length > max ||
-      /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v)
-    )
-      return error(400);
-    entry[field] = v.trim();
+  let change: Change;
+  if (method === "POST") {
+    const entry = parseSong(body, randomUUID());
+    if (!entry) return error(400);
+    change = {
+      action: "add",
+      entry,
+      ip: req.headers.get("x-vercel-forwarded-for") || "unknown",
+    };
+  } else {
+    const id = body?.original?.id;
+    if (typeof id !== "string" || !id) return error(400);
+    const original = parseSong(body.original, id);
+    const replacement =
+      method === "PATCH" ? parseSong(body.replacement, id) : null;
+    if (!original || (method === "PATCH" && !replacement)) return error(400);
+    change = { action: "moderate", original, replacement };
   }
-  if (!entry.track || !entry.artist) return error(400);
   try {
-    if (process.env.VERCEL) return await postSong(req, entry);
-    const now = Math.floor(Date.now() / 60000);
-    if (localMinute !== now) {
-      localMinute = now;
-      localCount = 0;
-    }
-    if (++localCount > perMinute) return error(429);
-    await mkdir(path.dirname(file), { recursive: true });
-    await appendFile(file, JSON.stringify(entry) + "\n");
-    return reply(await localSongs(), 201);
+    if (process.env.VERCEL) return await saveHosted(change);
+    const result = localQueue.then(() => saveLocal(change));
+    localQueue = result.then(
+      () => {},
+      () => {},
+    );
+    return await result;
   } catch {
     return error(503);
   }
 }
+
+export const POST = (req: Request) => write(req, "POST");
+export const PATCH = (req: Request) => write(req, "PATCH");
+export const DELETE = (req: Request) => write(req, "DELETE");

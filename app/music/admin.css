@@ -1,0 +1,113 @@
+.song-admin {
+  --danger: #b23a30;
+  animation: enter 0.22s var(--ease);
+}
+[data-theme="dark"] .song-admin {
+  --danger: #ff9388;
+}
+.song-admin :is(.unlock, .song-filter) input {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 3%, var(--paper));
+  padding: 10px 13px;
+  border-radius: 11px;
+  min-width: 0;
+}
+.song-admin :is(.unlock, .song-filter) input:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.song-admin .unlock {
+  display: grid;
+  gap: 18px;
+  margin: clamp(40px, 12vh, 120px) auto;
+  max-width: 360px;
+  font-size: 14px;
+  box-shadow: none;
+}
+.song-admin .unlock input {
+  margin-top: 8px;
+}
+.song-admin small,
+.song-admin .song-copy span {
+  color: var(--sub);
+  font-weight: 400;
+}
+.song-admin .song-filter,
+.song-admin .row-actions,
+.song-admin .song-row {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+}
+.song-admin .song-filter {
+  padding: 8px 0 20px;
+}
+.song-admin .song-filter input {
+  max-width: 360px;
+}
+.song-admin .song-row {
+  margin: 0;
+  max-width: none;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.song-admin .song-copy {
+  flex: 1 1 220px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.song-admin h3 {
+  font-size: 17px;
+  letter-spacing: -0.025em;
+}
+.song-admin .song-copy p {
+  font-size: 15px;
+  margin: 6px 0;
+  white-space: pre-wrap;
+}
+.song-admin #send-song {
+  flex: 1 0 100%;
+  min-width: 0;
+  animation: enter 0.2s var(--ease);
+}
+.song-admin .row-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.song-admin button {
+  font-size: 14px;
+  min-height: 40px;
+}
+.song-admin button:not([type="submit"]) {
+  color: var(--sub);
+  padding: 0;
+  background: none;
+}
+.song-admin button.remove:not(:disabled) {
+  color: var(--danger);
+}
+.song-admin button.confirm-delete:not(:disabled) {
+  background: #ae362c;
+  color: white;
+}
+.song-admin button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.song-admin button:hover:not(:disabled) {
+  opacity: 0.75;
+}
+@media (max-width: 590px) {
+  .song-admin .pair {
+    grid-template-columns: 1fr;
+  }
+  .song-admin #send-song :is(input, textarea),
+  .song-admin :is(.unlock, .song-filter) input {
+    font-size: 16px;
+  }
+  .song-admin .song-row {
+    gap: 6px;
+  }
+}

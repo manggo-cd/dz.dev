@@ -43,3 +43,9 @@ New posts to `/api/songs` appear immediately. The page shows a collapsed list wh
 Connect a private Vercel Blob store to the project in Production and Preview. Redeploy after connecting so the server receives `BLOB_READ_WRITE_TOKEN`. Production uses `songs/production.json`. Each preview uses a separate file under `songs/preview/`. Conditional writes protect simultaneous posts. The private file includes per-minute counters keyed by a rotating hash of each IP address to limit submissions to eight per minute. Only the songs are returned to visitors.
 
 Spotify token rotation still uses an optional Upstash Redis REST pair (`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` or `KV_REST_API_URL` and `KV_REST_API_TOKEN`).
+
+### Managing public songs
+
+Open `/music#admin` and unlock with the server's `ADMIN_TOKEN`. Use a strong, unique value, shared only with trusted administrators of both the private inbox and public songs. For local testing, set a separate value in `.env.local`. Access is disabled when the variable is missing. Never put the value in a URL or a public environment variable.
+
+Search by song, artist, note or name. Save an edit to publish it immediately, or choose Delete and confirm permanent removal. Refresh fetches new submissions. Sign out to clear the browser's session cookie. Sessions expire after 30 minutes. The hash opens the controls only, and the server checks every write. Preview deployments use isolated test feeds.
