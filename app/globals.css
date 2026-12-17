@@ -123,17 +123,16 @@ time {
   letter-spacing: -0.008em;
   display: block;
 }
-i {
+.arrow {
   display: inline-block;
-  font:
-    normal 0.88em "Segoe UI Symbol",
-    Arial,
-    sans-serif;
+  font-size: 0.88em;
+  vertical-align: -0.1em;
+  flex-shrink: 0;
   transition:
     transform 0.31s var(--ease),
     opacity 0.2s;
 }
-a:hover i {
+a:hover .arrow {
   transform: translate(1px, -1px);
 }
 body > header {
@@ -444,9 +443,7 @@ aside {
 .arrows button {
   display: grid;
   place-items: center;
-  font:
-    17px "Segoe UI Symbol",
-    sans-serif;
+  font-size: 17px;
   border-radius: 50%;
   width: 34px;
   height: 34px;
@@ -510,9 +507,9 @@ aside {
   line-height: 1.4;
   margin-top: 1px;
 }
-.employer i,
-.cover i,
-.post i {
+.employer .arrow,
+.cover .arrow,
+.post .arrow {
   opacity: 0;
   transform: translate(-5px, 4px);
   font-size: 14px;
@@ -521,10 +518,10 @@ aside {
 .employer:focus-visible .job {
   transform: translateX(4px);
 }
-.employer.active i,
-.employer:focus-visible i,
-.cover:is(:hover, :focus-visible) i,
-.post:is(:hover, :focus-visible) i {
+.employer.active .arrow,
+.employer:focus-visible .arrow,
+.cover:is(:hover, :focus-visible) .arrow,
+.post:is(:hover, :focus-visible) .arrow {
   opacity: 1;
   transform: translate(1px, 0);
 }
@@ -773,7 +770,7 @@ aside {
 .post h2 {
   margin: 18px 0 7px;
 }
-.post i {
+.post .arrow {
   vertical-align: 4px;
 }
 .post p {
@@ -921,8 +918,8 @@ form button:disabled {
   margin-bottom: 7px;
   letter-spacing: -0.01em;
 }
-.next i,
-.picks i {
+.next .arrow,
+.picks .arrow {
   font-size: 16px;
 }
 .next .image {
@@ -1236,7 +1233,7 @@ form button:disabled {
     font-size: 14px;
     line-height: 1.5;
   }
-  .post i {
+  .post .arrow {
     display: none;
   }
   article h1 {
@@ -1298,7 +1295,7 @@ form button:disabled {
   .picks a {
     font-size: 19px;
   }
-  .picks i {
+  .picks .arrow {
     font-size: 12px;
   }
   .picks small {
@@ -1568,7 +1565,7 @@ body > header:before {
   font-size: 18px;
   letter-spacing: -0.03em;
 }
-.description i {
+.description .arrow {
   font-size: 0.76em;
 }
 .description small {
@@ -1716,13 +1713,13 @@ main:has(> .home) {
   align-items: center;
   transition: transform 0.36s var(--ease);
 }
-.group i {
+.group .arrow {
   opacity: 0;
   color: var(--grey);
   transform: translate(-4px, 3px);
   transition: all 0.3s var(--ease);
 }
-.group:is(:hover, :focus-visible) i {
+.group:is(:hover, :focus-visible) .arrow {
   opacity: 1;
   transform: none;
 }
@@ -1753,7 +1750,7 @@ main:has(> .home) {
     width: 32px;
     height: 32px;
   }
-  .group i {
+  .group .arrow {
     display: none;
   }
   .group time {
@@ -2146,7 +2143,7 @@ main:has(> .home) {
 .services a:hover {
   color: var(--blue);
 }
-.services i {
+.services .arrow {
   color: var(--grey);
   font-size: 11px;
 }

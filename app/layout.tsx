@@ -1,3 +1,4 @@
+import Arrow from "./components/Arrow";
 import Header from "./components/Header";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
@@ -58,18 +59,18 @@ export default function RootLayout({
               target="_blank"
               rel="noopener"
             >
-              GitHub <i>↗</i>
+              GitHub <Arrow />
             </a>
             <a
               href="https://www.linkedin.com/in/dzhou05/"
               target="_blank"
               rel="noopener"
             >
-              LinkedIn <i>↗</i>
+              LinkedIn <Arrow />
             </a>
           </div>
           <a href="mailto:danielzhou.nc@gmail.com">
-            Email me <i>↗</i>
+            Email me <Arrow />
           </a>
         </footer>
         <Analytics />

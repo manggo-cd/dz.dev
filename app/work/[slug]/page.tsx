@@ -1,3 +1,4 @@
+import Arrow from "../../components/Arrow";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { jobs, projects } from "../../data/portfolio";
@@ -24,7 +25,7 @@ export default async function Detail(props: Props) {
   return (
     <article className="detail">
       <Link className="back" href={job ? "/work" : "/work#projects"}>
-        ← &nbsp; {job ? "Experience" : "Projects"}
+        <Arrow direction="left" /> &nbsp; {job ? "Experience" : "Projects"}
       </Link>
       <h1>{item.name}</h1>
       <small>
@@ -56,14 +57,14 @@ export default async function Detail(props: Props) {
           target="_blank"
           rel="noopener"
         >
-          {job ? item.name : "View on GitHub"} <i>↗</i>
+          {job ? item.name : "View on GitHub"} <Arrow />
         </a>
       </div>
       <Link className="next" href={"/work/" + next.id}>
         {"photo" in next && <Picture id={next.photo} />}
         <div>
           <small>{job ? "Next role" : "Next project"}</small>
-          {next.name} <i>→</i>
+          {next.name} <Arrow direction="right" />
         </div>
       </Link>
     </article>

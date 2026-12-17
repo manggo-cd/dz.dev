@@ -1,4 +1,5 @@
 "use client";
+import Arrow from "../components/Arrow";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { jobs } from "../data/portfolio";
@@ -102,7 +103,7 @@ export function Experience() {
           <Link className="legend" href={href} aria-live="polite">
             <span key={current.id}>
               <b>
-                {current.topic} <i>↗</i>
+                {current.topic} <Arrow />
               </b>
               <small>
                 {current.place} · {current.period}
@@ -111,10 +112,10 @@ export function Experience() {
           </Link>
           <div className="arrows">
             <button aria-label="Previous experience" onClick={() => step(-1)}>
-              ←
+              <Arrow direction="left" />
             </button>
             <button aria-label="Next experience" onClick={() => step(1)}>
-              →
+              <Arrow direction="right" />
             </button>
           </div>
         </div>
@@ -131,7 +132,7 @@ export function Experience() {
             <Logo id={j.id} />
             <span className="job">
               <b>
-                {j.name} <i>↗</i>
+                {j.name} <Arrow />
               </b>
               <small>{j.role}</small>
             </span>
