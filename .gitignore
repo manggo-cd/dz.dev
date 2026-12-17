@@ -37,3 +37,6 @@ next-env.d.ts
 
 # song suggestions (local submissions)
 /data/suggestions.json
+
+/data/public-songs.ndjson
+/data/spotify-auth.json

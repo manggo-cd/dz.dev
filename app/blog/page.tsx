@@ -1,28 +1,23 @@
-import type { Metadata } from "next";
-import { BlogShell } from "../components/BlogShell";
-
-export const metadata: Metadata = {
-  title: "Blog — Daniel Zhou",
-};
-
-const POSTS = [
-  { slug: "geese", title: "geese", date: "2026.07" },
-  { slug: "list-of-good-tools", title: "a list of good tools", date: "2025.12" },
-  { slug: "about-and-contact", title: "about & contact", date: "2025.12" },
-];
-
-export default function BlogIndex() {
+import Link from "next/link";
+import { essays } from "../data/portfolio";
+import { Picture } from "../components/Artwork";
+export const metadata = { title: "Writing · Daniel Zhou" };
+export default function Writing() {
   return (
-    <BlogShell>
-      <div className="blog-index">
-        <div className="phead">blog</div>
-        {POSTS.map((p) => (
-          <a className="post" href={`/blog/${p.slug}`} key={p.slug}>
-            <span className="date">{p.date}</span>
-            <h3>{p.title}</h3>
-          </a>
-        ))}
-      </div>
-    </BlogShell>
+    <section className="writing">
+      <h1>Writing</h1>
+      {essays.map((e) => (
+        <Link className="post" href={"/blog/" + e.id} key={e.id}>
+          <div>
+            <small>{e.date}</small>
+            <h2>
+              {e.name} <i>↗</i>
+            </h2>
+            <p>{e.summary}</p>
+          </div>
+          <Picture id={e.art} />
+        </Link>
+      ))}
+    </section>
   );
 }
