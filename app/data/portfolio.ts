@@ -70,14 +70,14 @@ export const groups = [
   {
     id: "lab",
     name: "UBC Visual Cognition Lab",
-    role: "Software Engineer",
+    role: "Software Developer",
     period: "2024 – Jan 2026",
     url: "https://www.viscoglab.psych.ubc.ca/",
   },
   {
     id: "enactus",
     name: "Enactus UBC",
-    role: "Software Engineer",
+    role: "Web Designer",
     period: "Sep – Dec 2025",
     url: "https://enactusubc.ca/",
   },
