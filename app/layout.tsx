@@ -1,31 +1,35 @@
 import Header from "./components/Header";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import mark from "../public/og.png";
 import "./globals.css";
 
+const title = "Daniel Zhou";
+const description = "My work, writing, and what I’m listening to.";
+const image = {
+  url: mark.src,
+  width: mark.width,
+  height: mark.height,
+  alt: "Daniel Zhou’s abstract Z mark",
+  type: "image/png",
+};
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : 'http://localhost:3000')),
-  title: "Daniel Zhou",
-  description: "Daniel Zhou's personal website and blog.",
+  metadataBase: new URL(process.env.SITE_URL || "https://dzhou.dev"),
+  title,
+  description,
   openGraph: {
-    title: "Daniel Zhou",
-    description: "Daniel Zhou's personal website and blog.",
+    title,
+    description,
     type: "website",
-    siteName: "Daniel Zhou",
-    images: [
-      {
-        url: "/og.png",
-        width: 512,
-        height: 512,
-        alt: "Daniel Zhou",
-      },
-    ],
+    siteName: "dzhou.dev",
+    images: [image],
   },
   twitter: {
     card: "summary",
-    title: "Daniel Zhou",
-    description: "Daniel Zhou's personal website and blog.",
-    images: ["/og.png"],
+    title,
+    description,
+    images: [image],
   },
 };
 
