@@ -1,3 +1,4 @@
+import Arrow from "../components/Arrow";
 export default function External({
   url,
   label,
@@ -7,7 +8,7 @@ export default function External({
 }) {
   return (
     <a href={url} target="_blank" rel="noopener noreferrer">
-      {label} <i>↗</i>
+      {label} <Arrow />
     </a>
   );
 }

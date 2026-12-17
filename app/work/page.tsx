@@ -1,3 +1,4 @@
+import Arrow from "../components/Arrow";
 import { groups } from "../data/portfolio";
 import { Logo, Picture } from "../components/Artwork";
 import { Experience, Contents } from "./Experience";
@@ -31,7 +32,7 @@ export default function Work() {
                 <time title={g.period}>
                   {g.period.match(/\d{4}|Present/g)?.join(" – ")}
                 </time>
-                <i>↗</i>
+                <Arrow />
               </a>
             ))}
           </div>
@@ -45,7 +46,7 @@ export default function Work() {
               <h3>University of British Columbia</h3>
               <p>Computer Science · Vancouver, BC</p>
               <a href="#community">
-                Campus &amp; community <i>↑</i>
+                Campus &amp; community <Arrow direction="up" />
               </a>
             </div>
           </div>

@@ -1,4 +1,5 @@
 "use client";
+import Arrow from "../components/Arrow";
 import { useEffect, useState } from "react";
 import { picks, spotifyProfile } from "../data/portfolio";
 import Recommendations from "./Recommendations";
@@ -235,7 +236,7 @@ export default function Music({
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <i>↗</i>
+                    <Arrow />
                   </a>
                 </div>
               ))}

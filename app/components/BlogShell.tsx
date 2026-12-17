@@ -1,3 +1,4 @@
+import Arrow from "./Arrow";
 import Link from "next/link";
 import { essays } from "../data/portfolio";
 import { Picture } from "./Artwork";
@@ -15,7 +16,7 @@ export function BlogShell({
   return (
     <article>
       <Link className="back" href="/blog">
-        ← &nbsp; All writing
+        <Arrow direction="left" /> &nbsp; All writing
       </Link>
       <h1>{essay.name}</h1>
       <small>{essay.date}</small>
@@ -28,7 +29,7 @@ export function BlogShell({
         <Picture id={next.art} />
         <div>
           <small>Read next</small>
-          {next.name} <i>→</i>
+          {next.name} <Arrow direction="right" />
         </div>
       </Link>
     </article>

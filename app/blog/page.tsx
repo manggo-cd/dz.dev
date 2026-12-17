@@ -1,3 +1,4 @@
+import Arrow from "../components/Arrow";
 import Link from "next/link";
 import { essays } from "../data/portfolio";
 import { Picture } from "../components/Artwork";
@@ -11,7 +12,7 @@ export default function Writing() {
           <div>
             <small>{e.date}</small>
             <h2>
-              {e.name} <i>↗</i>
+              {e.name} <Arrow />
             </h2>
             <p>{e.summary}</p>
           </div>

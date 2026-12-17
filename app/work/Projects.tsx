@@ -1,4 +1,5 @@
 "use client";
+import Arrow from "../components/Arrow";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { projects } from "../data/portfolio";
@@ -125,14 +126,14 @@ export default function Projects() {
         >
           <span key={selected.id}>
             <b>
-              {selected.name} <i>↗</i>
+              {selected.name} <Arrow />
             </b>
             <small>{selected.topic}</small>
           </span>
         </Link>
         <div className="slidecontrols">
           <button aria-label="Previous project" onClick={() => step(-1)}>
-            ←
+            <Arrow direction="left" />
           </button>
           <div className="dots">
             {projects.map((p, i) => (
@@ -145,7 +146,7 @@ export default function Projects() {
             ))}
           </div>
           <button aria-label="Next project" onClick={() => step(1)}>
-            →
+            <Arrow direction="right" />
           </button>
         </div>
       </div>
