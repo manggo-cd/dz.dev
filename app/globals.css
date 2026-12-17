@@ -982,6 +982,7 @@ form button:disabled {
   text-wrap: pretty;
 }
 .hello a {
+  white-space: nowrap;
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-color: #24201a41;

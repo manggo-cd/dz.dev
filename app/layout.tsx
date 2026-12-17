@@ -39,12 +39,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "let dark=matchMedia('(prefers-color-scheme: dark)').matches;try{const choice=localStorage.getItem('dz-color')||localStorage.getItem('theme');if(choice)dark=choice==='dark'}catch{}document.documentElement.dataset.theme=dark?'dark':'light'",
+              "try{if(localStorage.getItem('dz-color')==='dark')document.documentElement.dataset.theme='dark'}catch{}",
           }}
         />
       </head>

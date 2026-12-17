@@ -21,12 +21,10 @@ export default function Home() {
         <h1>Hi, I’m Daniel.</h1>
         <p>
           I study computer science at {mention("UBC", "/work#education", 3)}.
+          <br />
           I’ve interned at {mention("Tesla", "/work/tesla", 0)},{" "}
           {mention("Snowflake", "/work/snowflake", 1)}, and{" "}
           {mention("Global Relay", "/work/global-relay", 2)}.
-        </p>
-        <p>
-          My favorite project brief is “I have to do this by hand every Friday.”
         </p>
         <p>I love hiking, cooking, and spontaneous adventures.</p>
       </div>
