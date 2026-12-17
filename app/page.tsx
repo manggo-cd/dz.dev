@@ -20,13 +20,12 @@ export default function Home() {
       <div className="hello">
         <h1>Hi, I’m Daniel.</h1>
         <p>
-          I’m a software engineering intern at{" "}
-          {mention("Tesla", "/work/tesla", 0)}, working on data platforms for
-          Autopilot, Cybercab and Robotaxi.
+          I study computer science at {mention("UBC", "/work#education", 3)}.
+          My most recent internship was at {mention("Tesla", "/work/tesla", 0)},
+          where I worked on data platforms for Autopilot, Cybercab and Robotaxi.
         </p>
         <p>
-          I study computer science at {mention("UBC", "/work#education", 3)}.
-          Previously, I worked on Native Apps at{" "}
+          Before that, I worked on Native Apps at{" "}
           {mention("Snowflake", "/work/snowflake", 1)} and data migration at{" "}
           {mention("Global Relay", "/work/global-relay", 2)}.
         </p>

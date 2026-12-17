@@ -13,7 +13,7 @@ Open http://localhost:3000. To check the production build, run `npm run build` a
 
 - Edit the introduction in `app/page.tsx` and the shared 周 home link in `app/components/Header.tsx`.
 - Edit roles, community links, projects, article summaries, track IDs and the Spotify profile in `app/data/portfolio.ts`.
-- The Work page lives at `/work`. Projects default to Gallery. Grid and Carousel are available in the same section.
+- The Work page lives at `/work`. Projects use a carousel with arrow buttons, keyboard navigation, swipe gestures and direct links.
 - Writing keeps the original `/blog` URLs and full articles. Reader comments are stored in the current browser only.
 - The Music page lives at `/music`. Spotify hosts the covers. The optional player loads only when requested and can be limited to previews.
 - Layout styles live in `app/globals.css`. Fonts, their licenses, artwork and logos are in `public/portfolio`.
