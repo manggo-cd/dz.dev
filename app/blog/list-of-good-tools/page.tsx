@@ -62,30 +62,30 @@ const TOOLS: { name: string; body: string }[] = [
 
 export default function ListOfGoodTools() {
   return (
-    <BlogShell backHref="/blog" backLabel="blog">
-      <article className="article">
-        <div className="art-date">Dec 14, 2025</div>
-        <h1>A list of good tools</h1>
-        <div className="rule" />
+    <BlogShell slug="list-of-good-tools">
+      <h2>Note:</h2>
+      <p>There are so many things in tech that I use with hesitancy like:</p>
+      <ul>
+        <li>
+          AWS (thanks for making my egress / ingress fees &gt;&gt;&gt; my
+          compute rlly awesome)
+        </li>
+        <li>Databases (think of the wasted CPU cycles)</li>
+        <li>
+          NixOS (I really hate that it&apos;s the best option for maintaining a
+          clean setup)
+        </li>
+        <li>much more…</li>
+      </ul>
+      <p>That I want to list out the things I actually enjoy using.</p>
 
-        <h2>Note:</h2>
-        <p>There are so many things in tech that I use with hesitancy like:</p>
-        <ul>
-          <li>AWS (thanks for making my egress / ingress fees &gt;&gt;&gt; my compute rlly awesome)</li>
-          <li>Databases (think of the wasted CPU cycles)</li>
-          <li>NixOS (I really hate that it&apos;s the best option for maintaining a clean setup)</li>
-          <li>much more…</li>
-        </ul>
-        <p>That I want to list out the things I actually enjoy using.</p>
-
-        <h2>List:</h2>
-        {TOOLS.map((t) => (
-          <div key={t.name}>
-            <h3>{t.name}</h3>
-            <p>{t.body}</p>
-          </div>
-        ))}
-      </article>
+      <h2>List:</h2>
+      {TOOLS.map((t) => (
+        <div key={t.name}>
+          <h3>{t.name}</h3>
+          <p>{t.body}</p>
+        </div>
+      ))}
     </BlogShell>
   );
 }

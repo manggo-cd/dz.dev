@@ -1,41 +1,36 @@
-import { ThemeToggleButton } from "./ThemeToggleButton";
-
+import Link from "next/link";
+import { essays } from "../data/portfolio";
+import { Picture } from "./Artwork";
+import Comments from "./Comments";
 export function BlogShell({
+  slug,
   children,
-  backHref = "/",
-  backLabel = "daniel zhou",
 }: {
+  slug: string;
   children: React.ReactNode;
-  backHref?: string;
-  backLabel?: string;
 }) {
+  const i = essays.findIndex((e) => e.id === slug);
+  const essay = essays[i],
+    next = essays[(i + 1) % essays.length];
   return (
-    <>
-      <div className="bg">
-        <div className="glow" />
-        <div className="grid" />
-        <div className="glyphs">
-          <span className="g1">△</span>
-          <span className="g2">○</span>
-          <span className="g3">✕</span>
+    <article>
+      <Link className="back" href="/blog">
+        ← &nbsp; All writing
+      </Link>
+      <h1>{essay.name}</h1>
+      <small>{essay.date}</small>
+      <div className="lead">
+        <Picture id={essay.art} />
+      </div>
+      <div className="prose">{children}</div>
+      <Comments key={slug} slug={slug} />
+      <Link className="next" href={"/blog/" + next.id}>
+        <Picture id={next.art} />
+        <div>
+          <small>Read next</small>
+          {next.name} <i>→</i>
         </div>
-      </div>
-      <div className="scan" />
-      <div className="grain" />
-
-      <div className="article-wrap">
-        <nav className="article-nav">
-          <a className="back" href={backHref}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
-            {backLabel}
-          </a>
-          <ThemeToggleButton />
-        </nav>
-        {children}
-        <footer>© 2026 daniel zhou</footer>
-      </div>
-    </>
+      </Link>
+    </article>
   );
 }
