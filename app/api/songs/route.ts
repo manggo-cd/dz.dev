@@ -1,16 +1,12 @@
-import { Redis } from "@upstash/redis";
+import { BlobPreconditionFailedError, get, put } from "@vercel/blob";
 import { appendFile, readFile, mkdir } from "node:fs/promises";
-import { createHash, randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import path from "node:path";
 export const dynamic = "force-dynamic";
 // The existing "suggestions" inbox is private. Only new, explicitly public posts belong here.
-const key = "portfolio:public-songs:v1";
 const file = path.join(process.cwd(), "data", "public-songs.ndjson");
-const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-const token =
-  process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
-const redis = url && token ? new Redis({ url, token }) : null;
-const fileEnabled = !process.env.VERCEL && !url && !token;
+const maxSongs = 80;
+const perMinute = 8;
 type Song = {
   id: string;
   track: string;
@@ -22,16 +18,70 @@ const reply = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 const error = (status: number) =>
   reply({ error: "Cannot process recommendation" }, status);
-async function latest(): Promise<Song[]> {
-  if (redis) return redis.lrange<Song>(key, 0, 79);
-  if (!fileEnabled) throw Error("Redis is not configured");
+type Feed = {
+  songs: Song[];
+  minute: number;
+  counts: Record<string, number>;
+};
+
+function feedPath() {
+  return process.env.VERCEL_ENV === "production"
+    ? "songs/production.json"
+    : `songs/preview/${process.env.VERCEL_DEPLOYMENT_ID || "development"}.json`;
+}
+
+async function readFeed(): Promise<{ feed: Feed; etag?: string }> {
+  const result = await get(feedPath(), { access: "private", useCache: false });
+  if (!result) return { feed: { songs: [], minute: 0, counts: {} } };
+  if (result.statusCode !== 200 || !result.blob.etag)
+    throw Error("Unable to read versioned feed");
+  const feed: Feed = await new Response(result.stream).json();
+  if (!Array.isArray(feed.songs)) throw Error("Invalid song feed");
+  return { feed, etag: result.blob.etag };
+}
+
+async function postSong(req: Request, entry: Song) {
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (!token) throw Error("Missing song storage token");
+  const ip = req.headers.get("x-vercel-forwarded-for") || "unknown";
+  // Apply the rate limit and insert in one conditional write across instances.
+  for (let attempt = 0; ; attempt++) {
+    const { feed, etag } = await readFeed();
+    if (feed.songs.some((s) => s.id === entry.id))
+      return reply(feed.songs, 201);
+    const minute = Math.floor(Date.now() / 60000);
+    const counts = minute === feed.minute ? feed.counts : {};
+    const key = createHmac("sha256", token)
+      .update(`${minute}:${ip}`)
+      .digest("hex");
+    if ((counts[key] ?? 0) >= perMinute) return error(429);
+    counts[key] = (counts[key] ?? 0) + 1;
+    const songs = [entry, ...feed.songs].slice(0, maxSongs);
+    try {
+      await put(feedPath(), JSON.stringify({ songs, minute, counts }), {
+        access: "private",
+        contentType: "application/json",
+        addRandomSuffix: false,
+        ...(etag ? { ifMatch: etag } : { allowOverwrite: false }),
+      });
+      return reply(songs, 201);
+    } catch (e) {
+      // An initial create can also race, before an ETag exists.
+      if (attempt >= 4 || (etag && !(e instanceof BlobPreconditionFailedError)))
+        throw e;
+      await new Promise((resolve) => setTimeout(resolve, 25 * (attempt + 1)));
+    }
+  }
+}
+
+async function localSongs(): Promise<Song[]> {
   try {
     const content = await readFile(file, "utf8");
     return content
       .trim()
       .split("\n")
       .filter(Boolean)
-      .slice(-80)
+      .slice(-maxSongs)
       .reverse()
       .map((line) => JSON.parse(line));
   } catch (e) {
@@ -41,40 +91,15 @@ async function latest(): Promise<Song[]> {
 }
 export async function GET() {
   try {
-    return reply(await latest());
+    return reply(
+      process.env.VERCEL ? (await readFeed()).feed.songs : await localSongs(),
+    );
   } catch {
     return error(503);
   }
 }
-const localLimit = new Map<string, number>();
-let minute = 0;
-async function limited(req: Request) {
-  const id = process.env.VERCEL
-    ? req.headers.get("x-vercel-forwarded-for") || "unknown"
-    : "local";
-  const now = Math.floor(Date.now() / 60000);
-  if (redis) {
-    const bucket =
-      key +
-      ":limit:" +
-      now +
-      ":" +
-      createHash("sha256").update(id).digest("hex");
-    const [n] = await redis
-      .multi()
-      .incr(bucket)
-      .expire(bucket, 120)
-      .exec<[number, number]>();
-    return n > 8;
-  }
-  if (minute !== now) {
-    localLimit.clear();
-    minute = now;
-  }
-  const count = (localLimit.get(id) || 0) + 1;
-  localLimit.set(id, count);
-  return count > 8;
-}
+let localMinute = 0;
+let localCount = 0;
 export async function POST(req: Request) {
   const site = req.headers.get("sec-fetch-site");
   if (site && site !== "same-origin") return error(403);
@@ -113,20 +138,16 @@ export async function POST(req: Request) {
   }
   if (!entry.track || !entry.artist) return error(400);
   try {
-    if (await limited(req)) return error(429);
-    if (redis) {
-      const [, , rows] = await redis
-        .multi()
-        .lpush(key, entry)
-        .ltrim(key, 0, 79)
-        .lrange(key, 0, 79)
-        .exec<[number, string, Song[]]>();
-      return reply(rows, 201);
+    if (process.env.VERCEL) return await postSong(req, entry);
+    const now = Math.floor(Date.now() / 60000);
+    if (localMinute !== now) {
+      localMinute = now;
+      localCount = 0;
     }
-    if (!fileEnabled) return error(503);
+    if (++localCount > perMinute) return error(429);
     await mkdir(path.dirname(file), { recursive: true });
     await appendFile(file, JSON.stringify(entry) + "\n");
-    return reply(await latest(), 201);
+    return reply(await localSongs(), 201);
   } catch {
     return error(503);
   }
