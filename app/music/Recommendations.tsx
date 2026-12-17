@@ -1,13 +1,68 @@
 "use client";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import External from "./External";
-type Song = {
+export type Song = {
   id: string;
   track: string;
   artist: string;
   note: string;
   name: string;
 };
+export function SongFields({
+  song,
+  input,
+}: {
+  song?: Song;
+  input?: React.Ref<HTMLInputElement>;
+}) {
+  return (
+    <>
+      <div className="pair">
+        <label>
+          Song
+          <input
+            name="track"
+            placeholder="Track title"
+            maxLength={100}
+            required
+            ref={input}
+            autoFocus={!!song}
+            defaultValue={song?.track}
+          />
+        </label>
+        <label>
+          Artist
+          <input
+            name="artist"
+            placeholder="Artist or band"
+            required
+            maxLength={100}
+            defaultValue={song?.artist}
+          />
+        </label>
+      </div>
+      <label>
+        Listening note <span>Optional</span>
+        <textarea
+          name="note"
+          placeholder="What should I listen for?"
+          rows={2}
+          maxLength={280}
+          defaultValue={song?.note}
+        />
+      </label>
+      <label>
+        Name <span>Optional</span>
+        <input
+          name="name"
+          placeholder="Anonymous"
+          maxLength={40}
+          defaultValue={song?.name}
+        />
+      </label>
+    </>
+  );
+}
 export default function Recommendations({
   profile,
   children,
@@ -113,40 +168,7 @@ export default function Recommendations({
         }}
       >
         <form id="send-song" onSubmit={submit}>
-          <div className="pair">
-            <label>
-              Song
-              <input
-                name="track"
-                placeholder="Track title"
-                maxLength={100}
-                required
-                ref={input}
-              />
-            </label>
-            <label>
-              Artist
-              <input
-                name="artist"
-                placeholder="Artist or band"
-                required
-                maxLength={100}
-              />
-            </label>
-          </div>
-          <label>
-            Listening note <span>Optional</span>
-            <textarea
-              name="note"
-              placeholder="What should I listen for?"
-              rows={2}
-              maxLength={280}
-            />
-          </label>
-          <label>
-            Name <span>Optional</span>
-            <input name="name" placeholder="Anonymous" maxLength={40} />
-          </label>
+          <SongFields input={input} />
           <div className="submitline">
             <small>
               Your song, note and name will appear publicly right away.

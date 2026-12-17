@@ -3,6 +3,7 @@ import Arrow from "../components/Arrow";
 import { useEffect, useState } from "react";
 import { picks, spotifyProfile } from "../data/portfolio";
 import Recommendations from "./Recommendations";
+import SongAdmin from "./SongAdmin";
 import External from "./External";
 import type { Activity, Track } from "./types";
 import "./listening.css";
@@ -42,6 +43,17 @@ export default function Music({
 }: {
   demoActivity: Activity | null;
 }) {
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    const sync = () => setAdmin(window.location.hash === "#admin");
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  return admin ? <SongAdmin /> : <Listening demoActivity={demoActivity} />;
+}
+
+function Listening({ demoActivity }: { demoActivity: Activity | null }) {
   const [data, setData] = useState<Activity | null>(null);
   const demo = !!demoActivity && (!data || data.unavailable === true);
   const activity = demo ? demoActivity : (data ?? empty);

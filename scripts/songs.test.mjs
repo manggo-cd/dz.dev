@@ -30,11 +30,13 @@ mock.module("@vercel/blob", {
     },
   },
 });
-const { GET, POST } = await import("../app/api/songs/route.ts");
+const { GET, POST, PATCH, DELETE } = await import("../app/api/songs/route.ts");
+const admin = await import("../app/api/songs/admin/route.ts");
 beforeEach(() => {
   blobs.clear();
   process.env.VERCEL_ENV = "preview";
   process.env.VERCEL_DEPLOYMENT_ID = "first";
+  process.env.ADMIN_TOKEN = "test-only-songs";
 });
 function post(track, ip = "192.0.2.1") {
   return POST(
@@ -49,6 +51,112 @@ function post(track, ip = "192.0.2.1") {
   );
 }
 const list = async () => (await GET()).json();
+
+function request(method, body, cookie = "", site = "same-origin") {
+  return new Request("https://example.org/api/songs", {
+    method,
+    headers: {
+      cookie,
+      "Content-Type": "application/json",
+      "x-song-admin": "1",
+      "sec-fetch-site": site,
+    },
+    body: JSON.stringify(body),
+  });
+}
+async function login() {
+  const res = await admin.POST(
+    request("POST", { token: process.env.ADMIN_TOKEN }),
+  );
+  assert.equal(res.status, 204);
+  const header = res.headers.get("set-cookie");
+  for (const flag of ["HttpOnly", "Secure", "SameSite=Strict", "Max-Age=1800"])
+    assert.ok(header.includes(flag));
+  assert.ok(!header.includes(process.env.ADMIN_TOKEN));
+  return header.split(";")[0];
+}
+
+test("only a valid session can change songs, and it expires or rotates", async (t) => {
+  const token = process.env.ADMIN_TOKEN;
+  const auth = await login();
+  const session = () => admin.GET(request("GET", undefined, auth)).status;
+  assert.equal(session(), 204);
+  assert.equal(
+    (await admin.POST(request("POST", { token: "wrong" }))).status,
+    401,
+  );
+  assert.equal(
+    (await admin.POST(request("POST", { token }, "", "cross-site"))).status,
+    403,
+  );
+  assert.equal((await PATCH(request("PATCH", {}))).status, 401);
+  assert.equal((await DELETE(request("DELETE", {}, auth + "x"))).status, 401);
+  assert.equal(
+    (await DELETE(request("DELETE", {}, auth, "cross-site"))).status,
+    403,
+  );
+  assert.equal(
+    (
+      await DELETE(
+        new Request("https://example.org", {
+          method: "DELETE",
+          headers: { cookie: auth },
+        }),
+      )
+    ).status,
+    401,
+  );
+  const logout = admin.DELETE(request("DELETE", undefined, auth));
+  assert.match(logout.headers.get("set-cookie"), /Max-Age=0/);
+  process.env.VERCEL_ENV = "production";
+  assert.equal(session(), 401);
+  process.env.VERCEL_ENV = "preview";
+  delete process.env.ADMIN_TOKEN;
+  assert.equal(session(), 401);
+  assert.equal((await admin.POST(request("POST", { token }))).status, 503);
+  process.env.ADMIN_TOKEN = "rotated";
+  assert.equal(session(), 401);
+  process.env.ADMIN_TOKEN = token;
+  const future = Date.now() + 1801 * 1000;
+  t.mock.method(Date, "now", () => future);
+  assert.equal(session(), 401);
+  assert.equal(blobs.size, 0);
+});
+
+test("editing during a post preserves order and identity, stale deletion fails", async () => {
+  const auth = await login();
+  const [original] = await (await post("Original")).json();
+  const replacement = {
+    track: " New ",
+    artist: "B",
+    name: "C",
+    note: "D",
+    id: "untrusted",
+  };
+  const edit = (value) =>
+    PATCH(request("PATCH", { original, replacement: value }, auth));
+  const remove = (row) => DELETE(request("DELETE", { original: row }, auth));
+  assert.equal(
+    (await edit({ ...replacement, note: "x".repeat(281) })).status,
+    400,
+  );
+  assert.equal((await edit({ ...replacement, track: "  " })).status, 400);
+  const [edited, added] = await Promise.all([
+    edit(replacement),
+    post("Visitor"),
+  ]);
+  assert.deepEqual([edited.status, added.status], [200, 201]);
+  const [visitor, updated] = await list();
+  assert.equal(visitor.track, "Visitor");
+  assert.deepEqual(updated, { ...replacement, id: original.id, track: "New" });
+  assert.equal((await remove(original)).status, 409);
+  assert.equal((await edit(replacement)).status, 409);
+  const removed = await remove(updated);
+  assert.equal(removed.status, 200);
+  assert.deepEqual(await removed.json(), [visitor]);
+  assert.equal((await remove(updated)).status, 404);
+  assert.deepEqual(await list(), [visitor]);
+});
 
 test("simultaneous creates and updates preserve both songs and hide counters", async () => {
   assert.deepEqual(await list(), []);
