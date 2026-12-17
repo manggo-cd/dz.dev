@@ -63,7 +63,9 @@ export default function Recommendations({
         setStatus(
           res.status === 429
             ? "Please wait a minute before trying again."
-            : "Could not post this recommendation. Please try again later.",
+            : res.status === 503
+              ? "Song suggestions are temporarily unavailable. Please try again in a moment."
+              : "Could not post this recommendation. Please try again later.",
         );
         return;
       }

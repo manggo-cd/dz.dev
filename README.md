@@ -38,6 +38,8 @@ Vercel configures Preview and Production separately. For the redesign preview, s
 
 ## Public recommendations
 
-New posts to `/api/songs` appear immediately. The page shows a collapsed list when posts exist. Local development uses the ignored file `data/public-songs.ndjson` if Redis is unset. The server returns at most 80 entries. The earlier private inbox and its admin page are separate and are never read by the public feed.
+New posts to `/api/songs` appear immediately. The page shows a collapsed list when posts exist. Local development uses the ignored file `data/public-songs.ndjson`. The public feed returns the latest 80 entries and never reads the earlier private inbox.
 
-On Vercel, configure an Upstash Redis REST pair with `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` or the existing `KV_REST_API_URL` and `KV_REST_API_TOKEN`. Without a pair the public endpoint on Vercel returns 503. Set `SITE_URL` to your canonical URL when hosting outside Vercel. Use a separate store for test submissions. The public list key is `portfolio:public-songs:v1`. You can remove individual public entries from that list in the Redis console.
+Connect a private Vercel Blob store to the project in Production and Preview. Redeploy after connecting so the server receives `BLOB_READ_WRITE_TOKEN`. Production uses `songs/production.json`. Each preview uses a separate file under `songs/preview/`. Conditional writes protect simultaneous posts. The private file includes per-minute counters keyed by a rotating hash of each IP address to limit submissions to eight per minute. Only the songs are returned to visitors.
+
+Spotify token rotation still uses an optional Upstash Redis REST pair (`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` or `KV_REST_API_URL` and `KV_REST_API_TOKEN`).
