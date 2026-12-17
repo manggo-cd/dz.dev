@@ -9,7 +9,21 @@ const authFile = path.join(process.cwd(), "data", "spotify-auth.json");
 const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
 const token =
   process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
-const redis = url && token ? new Redis({ url, token }) : null;
+function tokenStore() {
+  if (!url || !token) return null;
+  try {
+    return new Redis({
+      url: url.trim(),
+      token: token.trim(),
+      retry: { retries: 0 },
+      signal: () => AbortSignal.timeout(1500),
+    });
+  } catch {
+    console.warn("Spotify token storage is not configured correctly.");
+    return null;
+  }
+}
+const redis = tokenStore();
 const fromEnv =
   !!process.env.SPOTIFY_CLIENT_ID?.trim() &&
   !!process.env.SPOTIFY_REFRESH_TOKEN?.trim();
@@ -37,14 +51,25 @@ let access = "",
   expires = 0,
   backoff = 0;
 let refresh: Promise<string> | undefined;
+// Redis only persists rotations across server instances. A store outage
+// should never prevent a valid deployment credential from reaching Spotify.
+let rotated: string | undefined;
 async function renew(auth: Auth) {
   const key =
     "portfolio:spotify:refresh:" +
     createHash("sha256")
       .update(auth.clientId + ":" + auth.refreshToken)
       .digest("hex");
-  const stored = fromEnv && redis ? await redis.get<string>(key) : null;
-  const current = stored || auth.refreshToken;
+  const stored =
+    fromEnv && redis
+      ? await redis.get<string>(key).catch(() => {
+          console.warn(
+            "Spotify token storage read failed. Using the available credential.",
+          );
+          return null;
+        })
+      : null;
+  const current = rotated || stored || auth.refreshToken;
   const res = await fetch("https://accounts.spotify.com/api/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -58,6 +83,7 @@ async function renew(auth: Auth) {
   });
   if (!res.ok) {
     pause(res);
+    console.warn("Spotify token refresh failed", res.status);
     throw Error("Authorization unavailable");
   }
   const body = await res.json();
@@ -73,9 +99,15 @@ async function renew(auth: Auth) {
         JSON.stringify({ ...auth, refreshToken: body.refresh_token }),
         { mode: 0o600 },
       );
-    else if (redis)
-      await redis.set(key, body.refresh_token, { ex: 180 * 86400 });
-    else process.env.SPOTIFY_REFRESH_TOKEN = body.refresh_token;
+    else {
+      rotated = body.refresh_token;
+      if (redis)
+        await redis.set(key, rotated, { ex: 180 * 86400 }).catch(() => {
+          console.warn(
+            "Spotify token rotation is only available in this instance.",
+          );
+        });
+    }
   }
   access = body.access_token;
   expires =

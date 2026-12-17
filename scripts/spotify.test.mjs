@@ -22,6 +22,11 @@ const track = {
 const empty = { now: null, top: [], recent: [], unavailable: true };
 async function run(t, status) {
   let calls = 0;
+  let storageCalls = 0;
+  if (status === "storage-outage") {
+    process.env.KV_REST_API_URL = "https://offline.upstash.io";
+    process.env.KV_REST_API_TOKEN = "fake-storage";
+  }
   if (status !== "missing") {
     process.env.SPOTIFY_CLIENT_ID = " test ";
     process.env.SPOTIFY_REFRESH_TOKEN = "fake-refresh\n";
@@ -30,12 +35,20 @@ async function run(t, status) {
     "../app/api/spotify/spotify.ts?scenario=" + status
   );
   t.mock.method(globalThis, "fetch", async (url, opts) => {
+    if (String(url).startsWith("https://offline.upstash.io")) {
+      storageCalls++;
+      throw Error("unavailable");
+    }
     calls++;
     if (url.endsWith("/api/token")) {
       assert.equal(opts.body.get("client_id"), "test");
       assert.equal(opts.body.get("refresh_token"), "fake-refresh");
       if (status === "revoked") return new Response(null, { status: 400 });
-      return Response.json({ access_token: "fake-token", expires_in: 3600 });
+      return Response.json({
+        access_token: "fake-token",
+        expires_in: 3600,
+        refresh_token: status === "storage-outage" ? "fake-rotated" : undefined,
+      });
     }
     assert.equal(opts.headers.Authorization, "Bearer fake-token");
     if (url.endsWith("currently-playing")) {
@@ -72,6 +85,7 @@ async function run(t, status) {
   assert(!/fake-|private-playlist/.test(JSON.stringify(result)));
   await getActivity();
   assert.equal(calls, 4);
+  if (status === "storage-outage") assert.equal(storageCalls, 2);
 }
 for (const status of [
   "missing",
@@ -80,5 +94,6 @@ for (const status of [
   "idle",
   "partial",
   "revoked",
+  "storage-outage",
 ])
   test(status, (t) => run(t, status));
