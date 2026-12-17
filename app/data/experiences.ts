@@ -11,11 +11,6 @@ export const experiences: Experience[] = [
     period: "Sept 2026 - Present",
   },
   {
-    role: "Software Engineer, Contract",
-    company: "Foresight Health",
-    period: "Sept 2026",
-  },
-  {
     role: "Software Engineer Intern",
     company: "Snowflake",
     period: "May - Aug 2026",

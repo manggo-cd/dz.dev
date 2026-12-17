@@ -28,15 +28,6 @@ const EXPERIENCE = [
     tags: "Rust, Scala, Kafka, Python, Spark, data pipelines, distributed systems, performance engineering",
   },
   {
-    company: "Foresight Health",
-    href: "https://www.foresighthealth.ai/",
-    role: "software engineer, contract",
-    period: "fall 2026",
-    place: "san francisco, ca",
-    focus: "Autonomous clinical care agent",
-    tags: "Python, C#/.NET, AWS SQS, EHR integrations, agent runtime, agent harnessing",
-  },
-  {
     company: "Snowflake",
     href: "https://www.snowflake.com",
     role: "software engineer intern",
