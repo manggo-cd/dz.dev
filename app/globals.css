@@ -1070,6 +1070,13 @@ form button:disabled {
   }
 }
 @media (max-width: 875px) {
+  /* Join the header to Work's sticky section links without a transparent seam. */
+  body:has(main > .layout) > header::before {
+    inset: 0 0 -1px;
+    background: var(--paper);
+    backdrop-filter: none;
+    mask-image: none;
+  }
   .layout {
     display: block;
   }
