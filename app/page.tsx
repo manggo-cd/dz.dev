@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Art } from "./components/Artwork";
+import Shoreline from "./components/Shoreline";
 export default function Home() {
   const [shown, setShown] = useState(-1);
   const mention = (name: string, href: string, id: number) => (
@@ -30,8 +31,9 @@ export default function Home() {
         </p>
         <p>I love hiking, cooking, and spontaneous adventures.</p>
       </div>
-      <div className="folio">
-        {[-1, 0, 3, 1, 2].map((id) => (
+      <div className="folio" aria-hidden="true">
+        <Shoreline active={shown === -1} />
+        {[0, 3, 1, 2].map((id) => (
           <div key={id} className={shown === id ? "leaf shown" : "leaf"}>
             <Art id={id} />
           </div>

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780">
+  <title>First light over the strait</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#707fa2"/>
+      <stop offset=".29" stop-color="#ddaaa4"/>
+      <stop offset=".49" stop-color="#ffb57e"/>
+      <stop offset=".61" stop-color="#ffdf98"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#fff5bc"/>
+      <stop offset=".4" stop-color="#ffda80" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#ffbb70" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="haze" x2="0" y2="1">
+      <stop stop-color="#876488"/>
+      <stop offset="1" stop-color="#ed9e79"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#fcb777"/>
+      <stop offset=".23" stop-color="#db8980"/>
+      <stop offset=".56" stop-color="#946c85"/>
+      <stop offset="1" stop-color="#2c4569"/>
+    </linearGradient>
+    <linearGradient id="blue" x2="0" y2="1">
+      <stop stop-color="#34456a"/>
+      <stop offset="1" stop-color="#77617c"/>
+    </linearGradient>
+    <filter id="ridges" x="-3%" y="-5%" width="106%" height="110%">
+      <feTurbulence baseFrequency=".041 .014" numOctaves="4" seed="12" result="terrain"/>
+      <feDisplacementMap in="SourceGraphic" in2="terrain" scale="14" xChannelSelector="G" yChannelSelector="R"/>
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <path id="glint" d="M0 0 100 -2 188 1 94 2Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v780H0z"/>
+  <circle cx="716" cy="342" r="370" fill="url(#halo)"/>
+  <circle cx="716" cy="342" r="86" fill="#fffbd8"/>
+  <g fill="#fff0cc" opacity=".42" filter="url(#ridges)">
+    <path d="M-20 188 146 210 236 206 332 226 485 242 284 239 18 217Z"/>
+    <path d="M1220 162 1041 203 914 221 863 235 1135 205 1220 198Z"/>
+  </g>
+  <g filter="url(#ridges)">
+    <path fill="url(#haze)" d="M-15 315 83 287 138 314 178 305 294 356 353 340 427 378 466 367 523 390 566 380 633 412 661 410 712 428 780 399 824 392 874 365 908 375 974 341 1018 352 1120 292 1182 308 1220 279V490H-15Z"/>
+    <path fill="#a46c7d" d="M-15 257 103 297 176 337 304 367 347 387 393 381 490 417 565 423 640 450 765 463 803 451 880 424 945 421 1059 367 1110 350 1219 295V480H-15Z"/>
+    <path fill="#765a79" d="M-15 285 70 336 172 360 255 404 322 409 389 429 459 435 581 464H-15ZM784 469 914 443 1011 396 1049 401 1220 347V475Z"/>
+  </g>
+  <path fill="url(#water)" d="M0 460h1200v320H0z"/>
+  <path fill="#ffe08e" opacity=".55" d="M669 460H766L875 780H546Z"/>
+  <g fill="#fff7bc">
+    <use href="#glint" transform="translate(637 462) scale(.86 1.2)"/>
+    <use href="#glint" transform="translate(670 467) scale(.49 1.2)"/>
+    <use href="#glint" transform="translate(657 472) scale(.78 1.4)"/>
+    <use href="#glint" transform="translate(622 479) scale(.87 .8)"/>
+    <use href="#glint" transform="translate(673 483) scale(.55 1.4)"/>
+    <use href="#glint" transform="translate(610 491) scale(1.06 1.2)"/>
+    <use href="#glint" transform="translate(669 497) scale(.67 .85)"/>
+    <use href="#glint" transform="translate(633 502) scale(.83 1.6)"/>
+    <use href="#glint" transform="translate(652 511) scale(.87 .9)"/>
+    <use href="#glint" transform="translate(612 519) scale(.95 1.3)"/>
+    <use href="#glint" transform="translate(689 527) scale(.68 1.5)"/>
+    <use href="#glint" transform="translate(641 539) scale(.77 1.1)"/>
+    <use href="#glint" transform="translate(665 552) scale(.8 1.5)"/>
+    <use href="#glint" transform="translate(602 565) scale(.91 1.6)"/>
+    <use href="#glint" transform="translate(650 582) scale(.52 1.1)"/>
+  </g>
+  <g filter="url(#ridges)">
+    <path fill="url(#blue)" d="M-15 283 107 335 178 384 309 429 360 454 455 467 487 481H-15ZM848 494 930 467 1004 451 1126 381 1220 345V495Z"/>
+    <path fill="#343a60" d="M-15 394 132 431 238 484 300 489 362 521 488 543H-15ZM1220 408 1102 461 1060 469 971 518 905 539 789 582H1220Z"/>
+    <path fill="#172940" d="M-15 419 68 436 147 480 216 531 338 557 445 600 523 618 742 708 878 780V800H-15Z"/>
+    <path fill="#172940" d="M1220 496 1109 523 999 589 904 614 829 667 654 723 566 800H1220Z"/>
+  </g>
+  <path fill="#25334d" d="M521 513h55l-10 6h-33zM549 509l1-62 2 62z"/>
+  <path fill="#fff3c6" d="M546 456 525 508H546ZM554 471 555 508 573 508Z"/>
+  <path fill="#fff3c6" opacity=".7" d="M517 524h58l-31 2zM528 532h32l-15 2z"/>
+  <path fill="#fff" filter="url(#grain)" opacity=".34" style="mix-blend-mode:overlay" d="M0 0h1200v780H0z"/>
+</svg>
