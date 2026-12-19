@@ -198,6 +198,30 @@ export const picks = [
     cover:
       "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02f04ed92dca9611bdcd3120b3",
   },
+  {
+    track: "Galvarino",
+    artist: "Ciarán",
+    apple: 6785585770,
+    spotify: "3TDiRxzh5cVr5alpY6lA4H",
+    cover:
+      "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02d9aca49ab3e0094cc739c3b6",
+  },
+  {
+    track: "Music Baby",
+    artist: "Jane Remover",
+    apple: 1856018521,
+    spotify: "3heQu7YLQFf0WY4Z2giXhk",
+    cover:
+      "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0256818098087e597b8b8095b4",
+  },
+  {
+    track: "Hallucinating",
+    artist: "Future",
+    apple: 1253102608,
+    spotify: "4Cay1ZIdHhTOsYKoSYx0Vu",
+    cover:
+      "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0238a03083e0ef90c271b2ab2c",
+  },
 ];
 export const spotifyProfile =
   "https://open.spotify.com/user/6919w5dthkvt6xplcxs26wzt6";
