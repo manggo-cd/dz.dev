@@ -141,6 +141,14 @@ export const projects = [
 ];
 export const essays = [
   {
+    id: "disproving-irrational-optimism",
+    name: "Disproving Irrational Optimism",
+    date: "December 19, 2026",
+    summary:
+      "It occurred to me that I'd somehow managed to have a recession in only one of my two hypothetical futures.",
+    art: "/blog/optimism.svg",
+  },
+  {
     id: "geese",
     name: "Geese",
     date: "July 29, 2026",

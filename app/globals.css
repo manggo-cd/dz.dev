@@ -289,7 +289,7 @@ main {
   background-size: cover;
   background-repeat: no-repeat;
 }
-.art:not(.art0) {
+.art:is(.art1, .art2, .art3) {
   background-position: center;
   inset: auto;
   left: 50%;
@@ -999,7 +999,12 @@ form button:disabled {
 .folio {
   aspect-ratio: 1.19;
   border-radius: 12px;
-  background: #f6eede;
+  background: #050808;
+}
+.folio canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .art0 {
   background-position: 37% 50%;

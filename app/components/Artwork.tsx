@@ -2,10 +2,18 @@ export function Art({ id }: { id: number }) {
   const atlas = id < 0 ? "art0" : `art${1 + Math.floor(id / 4)} part${id % 4}`;
   return <span aria-hidden className={"art " + atlas} />;
 }
-export function Picture({ id }: { id: number }) {
+export function Picture({ id }: { id: number | string }) {
   return (
     <div className="image">
-      <Art id={id} />
+      {typeof id === "string" ? (
+        <span
+          aria-hidden
+          className="art"
+          style={{ backgroundImage: `url(${id})` }}
+        />
+      ) : (
+        <Art id={id} />
+      )}
     </div>
   );
 }
