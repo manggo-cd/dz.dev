@@ -30,7 +30,7 @@ export default async function Detail(props: Props) {
       <h1>{item.name}</h1>
       <small>
         {job
-          ? [item.role, item.place, item.period].join(" · ")
+          ? [item.role, item.place, item.period].filter(Boolean).join(" · ")
           : item.year + " · Project"}
       </small>
       {job ? (
@@ -42,24 +42,28 @@ export default async function Detail(props: Props) {
       )}
       <h2>{item.topic}</h2>
       <p>{item.desc}</p>
-      <div className="fact">
-        <span>Tools</span>
-        {item.stack}
-      </div>
-      <div className="fact">
-        <span>{job ? "Website" : "Source"}</span>
-        <a
-          href={
-            job
-              ? "https://www." + item.site
-              : "https://github.com/manggo-cd/" + item.repo
-          }
-          target="_blank"
-          rel="noopener"
-        >
-          {job ? item.name : "View on GitHub"} <Arrow />
-        </a>
-      </div>
+      {item.stack && (
+        <div className="fact">
+          <span>Tools</span>
+          {item.stack}
+        </div>
+      )}
+      {(!job || item.site) && (
+        <div className="fact">
+          <span>{job ? "Website" : "Source"}</span>
+          <a
+            href={
+              job
+                ? "https://www." + item.site
+                : "https://github.com/manggo-cd/" + item.repo
+            }
+            target="_blank"
+            rel="noopener"
+          >
+            {job ? item.name : "View on GitHub"} <Arrow />
+          </a>
+        </div>
+      )}
       <Link className="next" href={"/work/" + next.id}>
         {"photo" in next && <Picture id={next.photo} />}
         <div>

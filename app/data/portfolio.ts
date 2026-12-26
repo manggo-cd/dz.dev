@@ -1,4 +1,26 @@
-export const jobs = [
+type Job = {
+  id: string;
+  name: string;
+  place?: string;
+  topic: string;
+  desc: string;
+  stack?: string;
+  site?: string;
+  photo: number | string;
+  role: string;
+  period: string;
+};
+export const jobs: Job[] = [
+  {
+    id: "foresight",
+    name: "Foresight Health",
+    topic: "AI for healthcare",
+    desc: "I work on AI agents and the infrastructure that puts them to work in healthcare.",
+    site: "foresighthealth.ai",
+    photo: "/portfolio/foresight.jpg",
+    role: "Member of Technical Staff",
+    period: "Present",
+  },
   {
     id: "tesla",
     name: "Tesla",
@@ -7,7 +29,6 @@ export const jobs = [
     desc: "I worked on the data platforms behind Autopilot, Cybercab and Robotaxi. I focused on distributed systems, data pipelines and performance.",
     stack: "Rust, Scala, Kafka, Python and Spark",
     site: "tesla.com",
-    i: 0,
     photo: 0,
     role: "Software Engineer Intern",
     period: "Sep – Dec 2026",
@@ -20,7 +41,6 @@ export const jobs = [
     desc: "I worked on the foundation for Snowflake Native Apps, with a focus on distributed systems and infrastructure as code.",
     stack: "Java, Python, Go and C++",
     site: "snowflake.com",
-    i: 1,
     photo: 1,
     role: "Software Engineer Intern",
     period: "May – Aug 2026",
@@ -33,7 +53,6 @@ export const jobs = [
     desc: "I worked on enterprise data migration and the pipelines that move data between systems.",
     stack: "Java, Spark, YARN, Oozie, Selenium and JMeter",
     site: "globalrelay.com",
-    i: 2,
     photo: 2,
     role: "Software Engineer Intern",
     period: "Jan – Apr 2026",
@@ -46,7 +65,6 @@ export const jobs = [
     desc: "I worked on the backend for payments and shipping logistics at SuoGoGo Technologies.",
     stack: "Java, PostgreSQL, Prisma and AWS S3",
     site: "suogogo.com",
-    i: 3,
     photo: 4,
     role: "Backend Engineer Intern",
     period: "Sep – Dec 2025",
