@@ -106,7 +106,7 @@ export function Experience() {
                 {current.topic} <Arrow />
               </b>
               <small>
-                {current.place} · {current.period}
+                {[current.place, current.period].filter(Boolean).join(" · ")}
               </small>
             </span>
           </Link>
